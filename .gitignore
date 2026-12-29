@@ -25,3 +25,6 @@ kurulum-gunlugu.txt
 # Güncelleme sihirbazı: sürüm bilgisi, yedek ve günlük
 .guncelleme/
 guncelleme-gunlugu.txt
+
+# Yerel SQL güncelleme yedekleri
+.sql-beyin-yedek-*/

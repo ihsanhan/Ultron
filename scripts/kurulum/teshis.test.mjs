@@ -36,7 +36,7 @@ ok('bilinen kurulum hataları doğru tanınır', !yanlis.length, yanlis.map(([s,
 ok('durdurulan hatalar çözüm açıklaması taşır', ['disk', 'uzun_yol', 'sertifika', 'node_eski'].every(x => { const t = teshis(ORNEKLER.find(o => o[1] === x)[0]); return t.dur && t.cozum; }));
 ok('düzeltilebilir hatalar bir düzeltme önerir', ['eresolve', 'ag', 'npm_kesildi', 'butunluk', 'kilit', 'cache_izin', 'kilitli_dosya', 'platform', 'port'].every(x => !!teshis(ORNEKLER.find(o => o[1] === x)[0]).duzelt));
 
-ok('Node sürümü: 22.12+ / 20.19+ / 23+ uygun, eskiler değil', nodeUygun('v22.12.0') && nodeUygun('v20.19.1') && nodeUygun('v24.1.0') && !nodeUygun('v22.11.0') && !nodeUygun('v20.18.0') && !nodeUygun('v18.20.4') && !nodeUygun('v21.7.0'));
+ok('SQL: Node 24+ uygun, eski sürümler değil', nodeUygun('v24.1.0') && nodeUygun('v26.13.1') && !nodeUygun('v23.9.0') && !nodeUygun('v22.12.0') && !nodeUygun('v20.19.1') && !nodeUygun('v18.20.4') && !nodeUygun('garip'));
 
 const g = temizle('cd /Users/ayse/Desktop/jarvis\nAI_API_KEY=AIzaSyABCDEFGHIJKLMNOPQRSTUV\nACCESS_TOKEN: gizli123\nkey sk-abcdefghijklmnopqrstu', '/Users/ayse');
 ok('günlük: ev klasörü ve anahtarlar gizlenir', g.includes('~/Desktop/jarvis') && !g.includes('ayse') && !g.includes('AIzaSy') && !g.includes('gizli123') && !g.includes('sk-abc'), g.replace(/\n/g, ' | '));

@@ -1,0 +1,22 @@
+BRUTUS V3 — SQL BEYİN (Intel Mac)
+=================================
+Bu bir tam kurulum paketidir. Eski Jarvis klasörünü aramaz.
+1. ZIP dosyasını Masaüstüne çıkar. Klasör adı BRUTUS-V3 olmalı.
+2. Önce eski Jarvis çalışıyorsa kendi Terminal penceresinde Ctrl+C ile durdur.
+3. Terminal'e şu komutu yapıştır:
+   bash "$HOME/Desktop/BRUTUS-V3/BASLAT.command"
+4. İlk açılışta gerekli sorulara e / Enter ile yanıt ver.
+   Uygun Intel Mac paketleri ZIP içinde. Kurulum bunları doğrular; gerekirse npm ile tamamlar.
+   Node.js 24+ gerekir; sistemde varsa yeniden kurulmaz. Yoksa yerel .node klasörüne kurulur.
+   Homebrew, sudo veya eski Jarvis klasörü gerekmez.
+5. Tarayıcıda Beyin → OpenAI → API anahtarını yalnızca uygulamanın ekranına gir.
+   Bağlantıyı test et, hesabında varsa GPT-6.2 Sol ya da Astra modelini seç ve kaydet.
+6. Ayarlar → Hakkımda: SQLite hafıza sayacını kontrol et.
+7. Sonraki açılışlarda da aynı Terminal komutunu kullan. Ctrl+C ile durdur.
+
+Veritabanı: BRUTUS-V3/server/data/jarvis-memory.sqlite
+Yeni kurulum temiz hafıza ve anahtarsız başlar. Eski verilerini kopyalamaz veya silmez.
+OpenAI API kullanımı ayrıca ücretlidir. ChatGPT aboneliğinin kendi hafızasını aktarmıyoruz.
+Varsayılan erişim yalnızca 127.0.0.1 (Mac). Telefon bağlantısı, kişisel ses kimliği ve Adobe kontrolü ayrı geliştirmelerdir.
+Kaynak kodu: https://github.com/ihsanhan/Ultron/tree/brutus/v3-mac
+Güncelleme: GUNCELLE-Mac.command bu geliştirme dalını kullanır.

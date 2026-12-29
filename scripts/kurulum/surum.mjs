@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const DAL = 'main';
+export const DAL = 'brutus/v3-mac';
 export const KAYIT = '.guncelleme'; // ZIP kurulumlarında sürüm, dosya listesi ve yedek burada tutulur
 
 /** package.json'daki GitHub deposu: { sahip, depo } ya da null */
@@ -24,7 +24,7 @@ export function zipSurumu(kok) {
 
 /** GitHub'daki ana daldaki son commit */
 export async function sonSurum(k, ms = 10_000) {
-  const r = await fetch(`https://api.github.com/repos/${k.sahip}/${k.depo}/commits/${DAL}`, {
+  const r = await fetch(`https://api.github.com/repos/${k.sahip}/${k.depo}/commits/${encodeURIComponent(DAL)}`, {
     headers: { accept: 'application/vnd.github.sha', 'user-agent': 'jarvis-guncelleme' },
     signal: AbortSignal.timeout(ms),
   });

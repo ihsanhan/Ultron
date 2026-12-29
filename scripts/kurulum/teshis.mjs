@@ -34,10 +34,10 @@ export function teshis(cikti) {
   return { kod: 'bilinmiyor', aciklama: 'Tanınmayan bir hata oluştu.' };
 }
 
-/** Node sürümü Jarvis için uygun mu (Vite 8: ^20.19 || >=22.12) */
+/** SQL hafızası için Node.js 24 veya üzeri */
 export function nodeUygun(surum) {
-  const [a, b] = String(surum).replace(/^v/, '').split('.').map(Number);
-  return (a === 20 && b >= 19) || (a === 22 && b >= 12) || a > 22;
+  const [a] = String(surum).replace(/^v/, '').split('.').map(Number);
+  return Number.isInteger(a) && a >= 24;
 }
 
 /** Günlükte kişisel yol görünmesin: ev klasörü "~" olur, anahtar benzeri değerler gizlenir */

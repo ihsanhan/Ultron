@@ -19,7 +19,7 @@ function Uygun($exe) {
   $onceki = $ErrorActionPreference
   $ErrorActionPreference = 'Continue'
   try {
-    & $exe -e 'const[a,b]=process.versions.node.split(/[.]/).map(Number);process.exit((a===20&&b>=19)||(a===22&&b>=12)||a>22?0:1)' 2>$null | Out-Null
+    & $exe -e 'const[a]=process.versions.node.split(/[.]/).map(Number);process.exit(a>=24?0:1)' 2>$null | Out-Null
     return ($LASTEXITCODE -eq 0)
   } catch { return $false }
   finally { $ErrorActionPreference = $onceki }
@@ -35,7 +35,7 @@ else {
 
 if (-not $Node) {
   Write-Host ''
-  if ($sistem) { Write-Host "  ! Bilgisayardaki Node.js $(& $sistem -v) Jarvis için eski (en az 20.19 ya da 22.12 gerekiyor)." -ForegroundColor Yellow }
+  if ($sistem) { Write-Host "  ! Bilgisayardaki Node.js $(& $sistem -v) Jarvis için eski (SQL hafıza için Node 24 veya üzeri gerekiyor)." -ForegroundColor Yellow }
   else { Write-Host '  ! Node.js bulunamadı (Jarvis''i çalıştıran program).' -ForegroundColor Yellow }
   Write-Host '    Jarvis klasörüne özel bir Node.js kurabilirim: resmi nodejs.org paketi, ~30 MB, yönetici izni gerekmez,'
   Write-Host '    bilgisayarındaki başka hiçbir şeyi değiştirmez (silmek için jarvis\.node klasörünü silmen yeter).'
@@ -44,11 +44,11 @@ if (-not $Node) {
   if ($cevap -match '^[hHnN]') { Write-Host '  Node.js''i https://nodejs.org adresinden (LTS) kurup bu dosyayı yeniden aç.'; exit 1 }
 
   $arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'x64' }
-  $url = 'https://nodejs.org/dist/latest-v22.x'
+  $url = 'https://nodejs.org/dist/latest-v24.x'
   try {
     Write-Host '  … sürüm listesi alınıyor'
     $liste = (Invoke-WebRequest -UseBasicParsing "$url/SHASUMS256.txt").Content
-    $satir = ($liste -split "`n") | Where-Object { $_ -match " node-v22[0-9.]*-win-$arch\.zip$" } | Select-Object -First 1
+    $satir = ($liste -split "`n") | Where-Object { $_ -match " node-v24[0-9.]*-win-$arch\.zip$" } | Select-Object -First 1
     if (-not $satir) { throw 'liste boş' }
     $ozet, $dosya = $satir.Trim() -split '\s+'
     $gecici = Join-Path ([IO.Path]::GetTempPath()) ("jarvis-node-" + [guid]::NewGuid())

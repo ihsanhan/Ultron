@@ -120,7 +120,7 @@ async function registryErisim() {
 async function ortam() {
   adim('Bilgisayar kontrol ediliyor');
   if (!nodeUygun(process.version)) {
-    hata(`Node.js ${process.version} eski: Jarvis en az 20.19 ya da 22.12 ister.`);
+    hata(`Node.js ${process.version} eski: BRUTUS SQL hafızası Node 24 veya üzerini ister.`);
     bitir(1, `Kurulumu ${WIN ? 'KUR-Windows.bat' : 'KUR-Mac.command'} ile başlat: uygun Node.js'i Jarvis klasörüne kendisi kurar.`);
   }
   tamam(`Node.js ${process.version}`);
@@ -261,6 +261,7 @@ async function ayarlar() {
   if (!fs.existsSync(env)) {
     if (KONTROL) { uyari('server/.env yok'); return; }
     fs.copyFileSync(ornek, env);
+    if (!WIN) fs.chmodSync(env, 0o600);
     tamam('server/.env oluşturuldu (örnek dosyadan)');
   } else tamam('server/.env var');
   let m = fs.readFileSync(env, 'utf8');
@@ -366,7 +367,7 @@ async function baslat(ayar, deneme = 1) {
     tarayiciAc(url);
     yaz('');
     yaz(`  ${yesil('Tarayıcıda açtım.')} Açılmadıysa Chrome'a ${kalin(url)} yaz.`);
-    yaz(`  İlk açılışta "Beyin" ekranından ücretsiz bir yapay zekâ seç (Gemini ya da Groq) ya da anahtarsız demoyla dene.`);
+    yaz(`  İlk açılışta Beyin ekranından OpenAI ve hesabında yetkili GPT modelini seç; anahtarsız demo da var.`);
     if (ayar.token) yaz(`  Erişim anahtarı isterse: server/.env dosyasındaki ACCESS_TOKEN değeri.`);
     if (await Promise.race([surumKontrolu, bekle(500).then(() => null)]) === true) yaz(`  ${sari('Yeni bir Jarvis sürümü var:')} güncellemek için Jarvis'i kapatıp ${kalin(WIN ? 'GUNCELLE-Windows.bat' : 'GUNCELLE-Mac.command')} dosyasına çift tıkla.`);
     yaz(`  ${soluk('Kapatmak için bu pencerede Ctrl+C. Bir dahaki sefere')} ${kalin(WIN ? 'BASLAT-Windows.bat' : 'BASLAT-Mac.command')} ${soluk('ile açarsın.')}`);

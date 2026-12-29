@@ -10,7 +10,7 @@ OZEL="$KOK/.node"
 BETIK=kurulum.mjs
 if [ "${1:-}" = "guncelle" ]; then BETIK=guncelle.mjs; shift; fi
 
-uygun() { "$1" -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit((a===20&&b>=19)||(a===22&&b>=12)||a>22?0:1)' 2>/dev/null; }
+uygun() { "$1" -e 'const a=Number(process.versions.node.split(".")[0]);process.exit(a>=24?0:1)' 2>/dev/null; }
 
 NODE=""
 if [ -x "$OZEL/bin/node" ] && uygun "$OZEL/bin/node"; then NODE="$OZEL/bin/node"
@@ -19,7 +19,7 @@ fi
 
 if [ -z "$NODE" ]; then
   echo
-  if command -v node >/dev/null 2>&1; then echo "  ! Bilgisayardaki Node.js $(node -v) Jarvis için eski (en az 20.19 ya da 22.12 gerekiyor)."
+  if command -v node >/dev/null 2>&1; then echo "  ! Bilgisayardaki Node.js $(node -v) Jarvis için eski (SQL hafıza için Node 24 veya üzeri gerekiyor)."
   else echo "  ! Node.js bulunamadı (Jarvis'i çalıştıran program)."; fi
   echo "    Jarvis klasörüne özel bir Node.js kurabilirim: resmi nodejs.org paketi, ~50 MB, yönetici şifresi gerekmez,"
   echo "    bilgisayarındaki başka hiçbir şeyi değiştirmez (silmek için jarvis/.node klasörünü silmen yeter)."
@@ -29,9 +29,9 @@ if [ -z "$NODE" ]; then
 
   case "$(uname -s)" in Darwin) OS=darwin;; Linux) OS=linux;; *) echo "  ✗ Bu işletim sistemi desteklenmiyor."; exit 1;; esac
   case "$(uname -m)" in arm64|aarch64) ARCH=arm64;; x86_64|amd64) ARCH=x64;; *) echo "  ✗ İşlemci türü desteklenmiyor: $(uname -m)"; exit 1;; esac
-  URL="https://nodejs.org/dist/latest-v22.x"
+  URL="https://nodejs.org/dist/latest-v24.x"
   echo "  … sürüm listesi alınıyor"
-  SATIR="$(curl -fsSL --retry 3 "$URL/SHASUMS256.txt" | grep " node-v22[0-9.]*-$OS-$ARCH.tar.gz$" | head -1)"
+  SATIR="$(curl -fsSL --retry 3 "$URL/SHASUMS256.txt" | grep " node-v24[0-9.]*-$OS-$ARCH.tar.gz$" | head -1)"
   if [ -z "$SATIR" ]; then echo "  ✗ nodejs.org'a ulaşılamadı. İnternet bağlantını kontrol edip yeniden dene."; exit 1; fi
   OZET="${SATIR%% *}"; DOSYA="${SATIR##* }"
   GECICI="$(mktemp -d)"

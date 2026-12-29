@@ -3,7 +3,7 @@
   "private": true,
   "repository": {
     "type": "git",
-    "url": "https://github.com/halilozat/jarvis"
+    "url": "https://github.com/ihsanhan/Ultron"
   },
   "type": "module",
   "scripts": {
@@ -34,6 +34,10 @@
     "test:guc": "npm --prefix server run -s test:guc",
     "test:guc:birim": "npm --prefix server run -s test:guc:birim && server/node_modules/.bin/tsx web/src/lib/guc.test.ts",
     "test:atolye": "server/node_modules/.bin/tsx server/src/atolye-test.ts && server/node_modules/.bin/tsx web/src/lib/atolye.test.ts",
-    "test:ekran": "server/node_modules/.bin/tsx server/src/ekran-test.ts && server/node_modules/.bin/tsx server/src/gundem-test.ts && server/node_modules/.bin/tsx web/src/lib/ekran.test.ts && server/node_modules/.bin/tsx web/src/lib/gundem.test.ts"
+    "test:ekran": "server/node_modules/.bin/tsx server/src/ekran-test.ts && server/node_modules/.bin/tsx server/src/gundem-test.ts && server/node_modules/.bin/tsx web/src/lib/ekran.test.ts && server/node_modules/.bin/tsx web/src/lib/gundem.test.ts",
+    "test:sql": "npm --prefix server run test:sql"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

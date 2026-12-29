@@ -20,7 +20,8 @@
     "test:ultron": "tsx src/ultron-test.ts && tsx src/ultron-izci-test.ts && tsx ../web/src/ultron/ultron.test.ts && tsx ../web/src/ultron/goz/karargah.test.ts",
     "ultron:kayit": "tsx src/ultron-kayit.ts",
     "test:guc": "tsx src/guc-gercek.ts",
-    "test:guc:birim": "tsx src/guc-test.ts"
+    "test:guc:birim": "tsx src/guc-test.ts",
+    "test:sql": "tsx src/sql-memory-test.ts"
   },
   "keywords": [],
   "author": "",

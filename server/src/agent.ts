@@ -26,14 +26,14 @@ const MAX_ROUNDS = 5;
  */
 let hafif = false;
 beyinDinle(() => { hafif = false; });
-const HAFIF_ARACLAR = new Set(['get_markets', 'get_weather', 'wiki_lookup', 'hafiza_ekle', 'hafiza_sil']);
+const HAFIF_ARACLAR = new Set(['get_markets', 'get_weather', 'wiki_lookup', 'hafiza_ekle', 'hafiza_sil', 'hafiza_ara']);
 /** İstek, modelin ya da hesabın tek seferde kabul ettiğinden büyük (Groq: "Request too large … tokens per minute") */
 export const istekBuyuk = (e: unknown) => e instanceof RouteLLMError && (e.status === 413 || /request too large|reduce your message size/i.test(e.body));
 
 const normalizeTr = (s: string) => s.toLocaleLowerCase('tr').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 const isOpening = (s: Sahne) => normalizeTr(s.ses).startsWith(normalizeTr(BRIEF_OPENING));
 
-function contextVars(device: Device, prevDevice: Device | null) {
+function contextVars(device: Device, prevDevice: Device | null, query: string) {
   const now = new Date();
   const tz = 'Europe/Istanbul';
   return {
@@ -47,7 +47,7 @@ function contextVars(device: Device, prevDevice: Device | null) {
       ? 'RouteLLM. Her soruda en uygun modeli seçen, birden fazla beyni olan bir asistansın.'
       : `${PROVIDER.ad} (${CHAT_MODEL}). Beyni Ayarlar'dan tek tıkla değiştirilebilen bir asistansın; Gemini, Groq, OpenAI, Claude ya da RouteLLM.`,
     profil: getProfile().text,
-    hafiza: memoryForPrompt(),
+    hafiza: memoryForPrompt(query),
     kitaplik: libraryForPrompt(),
   };
 }
@@ -393,7 +393,7 @@ export async function runJarvis(opts: RunOptions): Promise<JarvisReply> {
       : isBrief
       ? `${text}\n\n[Sistem notu: Bu, gündem brifingi komutu. Gündem özeti protokolünü uygula.]`
       : text + LAB_NOTE + (opts.gok ?? '') + (opts.kitapNotu ?? '');
-  const sistem = (): ChatMessage => ({ role: 'system', content: buildSystemPrompt(contextVars(device, prevDevice), { hafif, gundem: isBrief }) });
+  const sistem = (): ChatMessage => ({ role: 'system', content: buildSystemPrompt(contextVars(device, prevDevice, text), { hafif, gundem: isBrief }) });
   const gecmis = () => history.slice(hafif ? -4 : -12).map(m => ({ role: m.role, content: m.text }) as ChatMessage);
   const ilkGecmis = gecmis();
   const messages: ChatMessage[] = [sistem(), ...ilkGecmis, { role: 'user', content: userContent }];

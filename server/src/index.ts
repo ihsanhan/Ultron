@@ -24,6 +24,7 @@ import {
 import { knownImageUrls, type PhotoMode } from './photos.js';
 import { DEFAULT_WAKE, greetingPeriod, health, mergeWake, type WakeConfig } from './wake.js';
 import { addMemory, getMemory, getProfile, removeMemory, saveProfile } from './profile.js';
+import { memoryDb } from './sql-memory.js';
 import { markBlocked } from './youtube.js';
 import { CAMERA_ENABLED, cameraRouter, initCameras, onClientClosed } from './camera.js';
 import { control, homeState, initHome, type DeviceId, type HomeAction } from './home.js';
@@ -73,6 +74,14 @@ function loadState(): State {
   }
 }
 const state = loadState();
+// SQLite is authoritative. The old JSON is kept as a limited compatibility snapshot.
+const memory = memoryDb();
+state.messages = memory.recentMessages();
+function storeMessage(m: StoredMessage) {
+  memory.appendMessage(m);
+  state.messages.push(m);
+  state.messages = state.messages.slice(-100);
+}
 function saveState() {
   fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
   fs.writeFileSync(DATA_FILE, JSON.stringify({ ...state, messages: state.messages.slice(-100) }, null, 2));
@@ -319,7 +328,7 @@ app.post('/api/home/:id', (req, res) => {
 });
 
 // ---------- Profil (Hakkımda) ve hafıza ----------
-app.get('/api/profile', (_req, res) => res.json({ profile: getProfile(), memory: getMemory() }));
+app.get('/api/profile', (_req, res) => res.json({ profile: getProfile(), memory: getMemory(), database: memory.stats() }));
 app.post('/api/profile', (req, res) => {
   if (typeof req.body?.text !== 'string' || !req.body.text.trim()) return res.status(400).json({ error: 'tanıtım boş olamaz' });
   const p = saveProfile(req.body.text);
@@ -513,6 +522,8 @@ app.post('/api/sleep', (_req, res) => {
 });
 
 app.post('/api/clear', (_req, res) => {
+  if (busy) return res.status(409).json({ error: 'Önce devam eden cevabın bitmesini bekleyin.' });
+  memory.clearMessages();
   state.messages = [];
   state.lastClient = null;
   state.lastDevice = null;
@@ -539,7 +550,8 @@ app.post('/api/chat', async (req, res) => {
   // Karar sorusu ("Bu iş teklifini kabul edeyim mi?") → Jarvis ve Friday tartışır (Toplantı Odası)
   if (!image && otomatikTartisma(text)) {
     const m: StoredMessage = { role: 'user', text, device, at: new Date().toISOString() };
-    state.messages.push(m);
+    storeMessage(m);
+    saveState();
     broadcast({ type: 'user', message: m, origin: client });
     void toplantiBaslat({ mod: 'tartisma', konu: text, origin: client }).catch(e => console.warn('[toplantı]', e));
     return res.json({ ok: true, toplanti: true });
@@ -560,7 +572,10 @@ app.post('/api/chat', async (req, res) => {
   const replyId = randomUUID();
   const userMsg: StoredMessage = { role: 'user', text: image ? `📷 ${text || 'Bu ne?'}` : text, device, at: new Date().toISOString() };
   const history = state.messages.slice();
-  state.messages.push(userMsg);
+  try { storeMessage(userMsg); } catch {
+    busy = false;
+    return res.status(500).json({ error: 'SQL konuşma kaydı yazılamadı.' });
+  }
   broadcast({ type: 'user', message: userMsg, origin: client });
   // Açılışın sesi diskte hazır: brifing yazılmayı beklemeden Jarvis hemen cevap versin.
   if (BRIEF_TRIGGER.test(text)) broadcast({ type: 'opening', text: BRIEF_OPENING, voice, origin: client });
@@ -603,7 +618,7 @@ app.post('/api/chat', async (req, res) => {
     const full = { ...reply, id: replyId, voice };
     console.log(`[beyin] ${full.router} → ${full.model} · ${full.sahneler.length} sahne · ${Date.now() - t0} ms`);
     const msg: StoredMessage = { role: 'assistant', text: full.sahneler.map(s => s.ses).join(' '), device, at: full.created_at, reply: full };
-    state.messages.push(msg);
+    storeMessage(msg);
     saveState();
     broadcast({ type: 'reply', message: msg, origin: client });
     res.json({ ok: true, scenes: total });
@@ -694,9 +709,9 @@ if (fs.existsSync(dist)) {
   app.get(/^(?!\/api).*/, (_req, res) => res.sendFile(path.join(dist, 'index.html')));
 }
 
-app.listen(PORT, () => {
+app.listen(PORT, '127.0.0.1', () => {
   const v = currentVoice();
-  console.log(`Jarvis sunucusu: http://localhost:${PORT}  ${MOCK ? '(DEMO MODU — beyin yok; Ayarlar → Beyin)' : `(beyin: ${PROVIDER.ad} · ${CHAT_MODEL})`}`);
+  console.log(`Jarvis sunucusu: http://127.0.0.1:${PORT}  ${MOCK ? '(DEMO MODU — beyin yok; Ayarlar → Beyin)' : `(beyin: ${PROVIDER.ad} · ${CHAT_MODEL})`}`);
   console.log(`[tts] seslendiren: ${voiceId(v)} · STT: ${STT_MODEL || 'tarayıcı'}`);
   if (PROVIDER.tts === 'chat-audio' && !MOCK && !providerVoices().length) console.warn('[tts] Doğrulanmış ses kataloğu yok: `npm run voices` çalıştırın.');
   warmOpening(v).catch(e => console.warn('Açılış sesi hazırlanamadı:', e));

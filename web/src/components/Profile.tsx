@@ -11,11 +11,12 @@ export function ProfileSettings({ flash }: { flash(t: string): void }) {
   const [updated, setUpdated] = useState<string | null>(null);
   const [memory, setMemory] = useState<MemoryItem[]>([]);
   const [note, setNote] = useState('');
+  const [database, setDatabase] = useState<{ storage: string; notes: number; messages: number } | null>(null);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     getProfile()
-      .then(d => { setText(d.profile.text); setSaved(d.profile.text); setUpdated(d.profile.updated_at); setMemory(d.memory); })
+      .then(d => { setText(d.profile.text); setSaved(d.profile.text); setUpdated(d.profile.updated_at); setMemory(d.memory); setDatabase(d.database ?? null); })
       .catch(() => setText(''));
   }, []);
 
@@ -50,11 +51,12 @@ export function ProfileSettings({ flash }: { flash(t: string): void }) {
               </div>
             </>
           )}
-          <p className="muted small">Yalnızca bu bilgisayarda saklanır, GitHub'a gitmez. Her soruda modele (RouteLLM) gönderilir; TC no, adres, sağlık gibi hassas bilgileri yazmayın.</p>
+          <p className="muted small">Yalnızca bu bilgisayarda saklanır, GitHub'a gitmez. İlgili profil ve hafıza bilgileri seçili yapay zekâ sağlayıcısına gönderilir; TC no, adres, sağlık gibi hassas bilgileri yazmayın.</p>
         </>
       )}
 
       <label>Jarvis'in hafızası · {memory.length} not</label>
+      {database && <p className="muted small">SQLite · {database.messages} konuşma kaydı · Mac'teki veritabanı (bu ekran açıldığındaki durum)</p>}
       <p className="muted small">Konuşurken "Jarvis, unutma: …" derseniz kendisi not eder; "bunu unut" derseniz siler.</p>
       {memory.length > 0 && (
         <ul className="memory">

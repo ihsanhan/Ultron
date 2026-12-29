@@ -32,6 +32,7 @@ t('Claude: en yeni sonnet (tarih eki sürüm sayılmaz)', P.modelSec(s('anthropi
 t('Claude: sonnet 4.5 > sonnet 4 (tarih eki)', P.modelSec(s('anthropic'), 'chat', claude.slice(0, 3)) === 'claude-sonnet-4-5-20250929', P.modelSec(s('anthropic'), 'chat', claude.slice(0, 3)));
 const groq = ['llama-3.3-70b-versatile', 'openai/gpt-oss-120b', 'whisper-large-v3', 'whisper-large-v3-turbo', 'meta-llama/llama-4-scout-17b-16e-instruct'];
 t('Groq: sohbet gpt-oss, ses tanıma whisper turbo, görüntü llama-4', P.modelSec(s('groq'), 'chat', groq) === 'openai/gpt-oss-120b' && P.modelSec(s('groq'), 'stt', groq) === 'whisper-large-v3-turbo' && P.modelSec(s('groq'), 'vision', groq) === 'meta-llama/llama-4-scout-17b-16e-instruct');
+t('OpenAI: güçlü Sol varsa mini yerine seçilir, Astra alternatif', P.modelSec(s('openai'), 'chat', ['gpt-6.2-sol','gpt-6.2-astra','gpt-5-mini']) === 'gpt-6.2-sol' && P.modelSec(s('openai'), 'chat', ['gpt-6.2-astra','gpt-4o-mini']) === 'gpt-6.2-astra');
 const oa = ['gpt-4o-mini', 'gpt-5-mini', 'gpt-5.1-mini', 'gpt-4o-mini-tts', 'tts-1', 'whisper-1', 'gpt-4o-mini-transcribe', 'gpt-4o-mini-audio-preview'];
 t('OpenAI: sohbet gpt-5.1-mini, ses gpt-4o-mini-tts, tanıma transcribe', P.modelSec(s('openai'), 'chat', oa) === 'gpt-5.1-mini' && P.modelSec(s('openai'), 'tts', oa) === 'gpt-4o-mini-tts' && P.modelSec(s('openai'), 'stt', oa) === 'gpt-4o-mini-transcribe');
 

@@ -67,7 +67,7 @@ export default defineConfig({
     }),
   ],
   server: {
-    host: true,
-    proxy: { '/api': { target: `http://localhost:${sunucuPortu}`, changeOrigin: true } },
+    host: '127.0.0.1',
+    proxy: { '/api': { target: `http://127.0.0.1:${sunucuPortu}`, changeOrigin: true } },
   },
 })

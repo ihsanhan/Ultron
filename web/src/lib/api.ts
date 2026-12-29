@@ -145,7 +145,7 @@ export function metric(event: string, ms: number, detail?: string) {
 
 // ---------- Profil (Hakkımda) ve hafıza ----------
 export interface MemoryItem { id: string; text: string; at: string }
-export interface ProfileData { profile: { text: string; updated_at: string | null }; memory: MemoryItem[] }
+export interface ProfileData { profile: { text: string; updated_at: string | null }; memory: MemoryItem[]; database?: { storage: string; notes: number; messages: number } }
 async function json<T>(r: Response): Promise<T> {
   if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'kaydedilemedi');
   return r.json();

@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { SqlMemory } from './sql-memory.js';
+import type { StoredMessage } from './types.js';
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'jarvis-sql-test-'));
+const at = '2026-12-29T00:00:00.000Z';
+const old: StoredMessage = { role: 'user', text: 'Balans makinesi seri numarası B123.', at, device: 'masaustu' };
+try {
+  fs.writeFileSync(path.join(dir,'profile.json'), JSON.stringify({text:'Test profili',updated_at:at}));
+  fs.writeFileSync(path.join(dir,'memory.json'), JSON.stringify([{id:'old-note',text:'Çalışma odasında Mac var.',at}]));
+  fs.writeFileSync(path.join(dir,'state.json'), JSON.stringify({messages:[old]}));
+  let m = new SqlMemory(dir);
+  assert.equal(m.getProfile()?.text, 'Test profili');
+  assert.equal(m.notes()[0].id,'old-note');
+  assert.deepEqual(m.recentMessages(), [old]);
+  assert.equal(m.recall('balans', true).history[0].text, old.text);
+  assert.equal(m.addNote('  çalışma odasında Mac var. '), null);
+  for (let i = 0; i < 220; i++) assert.ok(m.addNote('Test not '+i));
+  assert.equal(m.stats().notes, 221);
+  for (let i = 0; i < 120; i++) m.appendMessage({...old,text:'Yeni mesaj '+i});
+  assert.equal(m.stats().messages, 121);
+  assert.equal(m.recall('Yeni mesaj 119', true, true).history.some(h => h.text === 'Yeni mesaj 119'), false);
+  assert.equal(m.recentMessages().length, 100);
+  assert.equal(m.recall('balans', true).history[0].text, old.text);
+  assert.doesNotThrow(() => m.recall("' OR 1=1; DROP TABLE memory_notes; --", true));
+  assert.ok(m.removeNote('old-note'));
+  m.setProfile('Yeni profil');
+  m.close();
+  m = new SqlMemory(dir);
+  assert.equal(m.stats().messages,121);
+  assert.equal(m.stats().notes,220);
+  assert.equal(m.getProfile()?.text,'Yeni profil');
+  m.clearMessages();
+  m.close();
+  m = new SqlMemory(dir);
+  assert.equal(m.stats().messages,0);
+  assert.equal(m.recall('balans',true).history.length,0);
+  assert.equal(m.notes().some(n=>n.id==='old-note'),false);
+  assert.equal(m.stats().notes,220);
+  m.close();
+  assert.ok(fs.existsSync(path.join(dir,'memory.json')), 'Legacy files are untouched');
+  console.log('PASS: JSON migration, restart, deduplication, 200+ notes, 100+ archived messages, recall, SQL parameters, clear, no reimport');
+} finally { fs.rmSync(dir,{recursive:true,force:true}); }

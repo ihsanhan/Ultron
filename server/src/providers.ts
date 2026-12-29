@@ -64,13 +64,13 @@ export const SAGLAYICILAR: Saglayici[] = [
   },
   {
     id: 'openai', ad: 'OpenAI', ucretsiz: false,
-    aciklama: 'Ücretli. Sohbet, görüntü, ses tanıma ve doğal seslendirme tek anahtarla.',
+    aciklama: 'Ücretli. Güçlü GPT modelleri, görüntü, ses tanıma ve doğal seslendirme tek anahtarla.',
     baseUrl: 'https://api.openai.com/v1',
     anahtarAdresi: 'https://platform.openai.com/api-keys',
     stt: 'transcriptions', tts: 'speech',
     tercih: {
-      chat: [/^gpt-5(\.\d+)?-mini$/, /^gpt-4\.1-mini$/, /^gpt-4o-mini$/],
-      vision: [/^gpt-5(\.\d+)?-mini$/, /^gpt-4\.1-mini$/, /^gpt-4o-mini$/],
+      chat: [/^gpt-6\.2-sol$/, /^gpt-6\.2-astra$/, /^gpt-5\.5$/, /^gpt-5(\.\d+)?-mini$/, /^gpt-4\.1-mini$/, /^gpt-4o-mini$/],
+      vision: [/^gpt-6\.2-sol$/, /^gpt-6\.2-astra$/, /^gpt-5\.5$/, /^gpt-5(\.\d+)?-mini$/, /^gpt-4\.1-mini$/, /^gpt-4o-mini$/],
       stt: [/^gpt-4o-mini-transcribe$/, /^whisper-1$/],
       tts: [/^gpt-4o-mini-tts$/, /^tts-1$/],
     },

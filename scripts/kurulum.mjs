@@ -297,7 +297,7 @@ async function portlar(ayar) {
   if (await portDolu(ayar.port)) {
     if (await jarvisAcikMi(ayar.port, ayar.token)) {
       tamam(`Jarvis zaten çalışıyor (port ${ayar.port})`);
-      if (await portDolu(5173)) { tarayiciAc('http://localhost:5173'); bitir(0, 'Tarayıcıda açtım: http://localhost:5173 (kapatmak için Jarvis\'in açık olduğu penceredeki Ctrl+C)'); }
+      if (await portDolu(5173)) { tarayiciAc('http://127.0.0.1:5173'); bitir(0, 'Tarayıcıda açtım: http://127.0.0.1:5173 (kapatmak için Jarvis\'in açık olduğu penceredeki Ctrl+C)'); }
       bitir(1, 'Jarvis sunucusu açık ama arayüz kapalı: önceki Jarvis penceresini kapatıp (Ctrl+C) yeniden başlat.');
     }
     uyari(`Port ${ayar.port} başka bir program tarafından kullanılıyor.`);
